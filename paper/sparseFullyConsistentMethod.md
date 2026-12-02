@@ -14,6 +14,8 @@ Wielenga Innovation Foundation, Inc.
 
 thomas@wielenga.org
 
+ORCID: 0009-0007-6720-8593
+
 ASME Member:  20001319227
 
 ## ABSTRACT
@@ -35,6 +37,9 @@ consistent initial conditions, static equilibrium, and modal analysis. In
 addition, a graphical interface allows animation and plotting of system
 variables, and Lua and Julia modeling interfaces allow the building of complex
 hierarchical models.
+
+**Keywords:** multibody dynamics; differential-algebraic equations; stiff
+integration; sparse Jacobians; constraint stabilization; state selection
 
 
 ## 1. INTRODUCTION
@@ -105,7 +110,7 @@ a transpose, and an overdot denotes differentiation with respect to time.
 Symbols used only for a particular component or derivation are defined where
 they appear.
 
-To illustrate the different variable and equation choices, we will use the planar pendulum. The pendulum has mass and rotational inertia and is acted on by gravity. It is attached to ground by a revolute joint that allows only rotation about its pivot.
+To illustrate the different variable and equation choices, we will use the planar pendulum shown in Figure 1. The pendulum has mass and rotational inertia and is acted on by gravity. It is attached to ground by a revolute joint that allows only rotation about its pivot.
 
 ![Planar pendulum under gravity](figures/planar-pendulum.png){width=60%}
 
@@ -114,6 +119,8 @@ To illustrate the different variable and equation choices, we will use the plana
 
 There are variables for the position of the mass, its velocity, and its acceleration. There is an angle, an angular velocity, and an angular acceleration. Finally, the revolute joint may define a relative angle and its derivatives. Because there is a constraint, there are also constraint forces that enforce the constraint.
 
+
+Table 1 lists the candidate variables and their counts.
 
 **Table 1. Candidate variables for the planar pendulum**
 
@@ -127,6 +134,8 @@ There are variables for the position of the mass, its velocity, and its accelera
 |  Pin reaction| $\lambda^g=[\lambda_x\;\;\lambda_y]^T$ | 2 | 
 | **Total variables** | | **14** |
 
+
+Table 2 lists the candidate equation blocks and their counts.
 
 **Table 2.  Candidate equations**
 
@@ -286,8 +295,7 @@ only one level of the pin constraint.
 All three cases started from the same consistent initial condition and ran for
 five seconds with relative tolerance $10^{-5}$ and absolute tolerance
 $10^{-7}$.  Table 4 compares the calculated motion with the reduced-coordinate
-solution. Tables 4--6 were regenerated for version 0.2.0 in the isolated
-paper-verification environment recorded in `paper/evidence/0.2.0`.
+solution.
 
 **Table 4. Order of error in single-level constraint formulations**
 
@@ -346,6 +354,8 @@ Relative and absolute tolerances were both $10^{-5}$.  The experiment varied
 the correction time to determine whether the calculated constraint error
 followed the intended critically damped decay.
 
+Table 5 compares the calculated decay with the intended critically damped decay.
+
 **Table 5. Baumgarte correction of an imposed position error**
 
 Max crit is the maximum absolute difference between the calculated position
@@ -382,8 +392,11 @@ for the independent angular velocity and angle.  The other positions,
 velocities, and accelerations remain explicit variables and are solved as part
 of the complete implicit system.
 
-Table 6 compares both Gear formulations and the Fully Consistent formulation.
-The same reduced-coordinate trajectory provides the reference.
+Table 6a compares the constraint errors of both Gear formulations and the
+Fully Consistent formulation. Table 6b compares their solution differences
+and computational sizes. The same reduced-coordinate trajectory provides the
+reference. Tables 4–6 were regenerated for version 0.2.0 in the isolated
+paper-verification environment recorded in `paper/evidence/0.2.0`.
 
 **Table 6a. Constraint errors in the multiple-level formulations**
 
@@ -932,7 +945,7 @@ any required internal-state derivatives. These quantities are not independent
 initial conditions. They follow from corrected positions and velocities,
 body balances, acceleration constraints, and component equations.
 
-The preparation sequence is therefore:
+Figure 2 shows the sequence used to prepare the equations for analysis:
 
 ~~~text
 entered model
@@ -959,6 +972,8 @@ velocities were selected (preferred) by the modeler. In a third case, ten relati
 relative-coordinate model added angle, angular-velocity, and
 angular-acceleration definitions at every joint, increasing the unreduced
 system from 120 to 150 variables.
+
+Table 8 compares the three state choices.
 
 **Table 8. Effect of state choice for the ten-link pendulum chain**
 
@@ -1181,7 +1196,7 @@ changes much less, so an existing numerical factorization can often be used
 for several corrections and steps. Each correction then requires a sparse
 back-solve rather than another numerical factorization.
 
-The 50-link pendulum results in Table 16 quantify this effect. Reusing the
+The 50-link pendulum benchmark discussed below quantifies this effect. Reusing the
 scaled numerical factors reduced the number of numerical factorizations and
 the run time even though the approximate matrix required more Newton
 back-solves. Level scaling therefore does more than improve the appearance of
@@ -1384,7 +1399,7 @@ step more strongly. The hard form is appropriate when the state itself changes
 discontinuously, as with an applied impulse. The mechanical contact elements
 use the soft form because their force and state remain continuous.
 
-The staggered bouncing-ball experiment in Table 20 tested both policies. Its
+The staggered bouncing-ball benchmark discussed below tested both policies. Its
 results support preserving history across a continuous change of force
 stiffness while limiting the polynomial order carried through the transition.
 
@@ -2108,6 +2123,8 @@ Every added cell contributes bodies and constraints, but all cells share one
 motion and the complete chain retains one degree of freedom. The first
 rocker's angular velocity was used as the preferred state.
 
+Table 17 reports how computational effort and joint error change as cells are added.
+
 **Table 17. Closed-loop parallelogram-chain results**
 
 | Cells | Variables | Selected states | Jacobian nonzeros | Load time (s) | Run time (s) | Accepted/rejected steps | Maximum joint error (m) |
@@ -2148,6 +2165,8 @@ Adding rotors lowers the first natural frequency while the highest frequency
 approaches a fixed limit. The frequency ratio therefore increases with model
 size.
 
+Table 18 reports the natural frequency range and the errors relative to the modal solution.
+
 **Table 18. Torsional rotor-train results**
 
 | Rotors | Variables | Run time (s) | Frequency range (rad/s) | Maximum angle error (rad) | Maximum angular-velocity error (rad/s) | Corrector failures |
@@ -2176,6 +2195,8 @@ is held constant for the remaining two seconds. The elastic damping matrix of
 each beam is $C_e=(0.03\,\mathrm{s})K_e$. The elastic coordinates have settled by the end
 of the run. The sinusoidal global $x$ and $y$ velocities then remaining are
 the ordinary rigid rotation of the blade, not an elastic oscillation.
+
+Table 19 compares the four- and eight-segment models.
 
 **Table 19. Rotating flexible-blade results**
 
@@ -2208,6 +2229,8 @@ changes when contact begins or ends. The first integrator policy discarded
 the BDF history, returned to order one, and reduced the next step by a factor
 of four. The soft policy retained usable history, limited the order to two,
 refreshed the iteration matrix, and reduced the next step by a factor of two.
+
+Table 20 compares the hard- and soft-restart policies.
 
 **Table 20. Historical hard- and soft-restart comparison for compliant contact**
 
@@ -2243,6 +2266,8 @@ through 180 degrees during the first second and then remains fixed. Static
 equilibrium and 10 s of dynamics are calculated, and 601 samples are retained
 for viewing at 60 frames/s. During the maneuver the van turns about 171
 degrees.
+
+Table 21 reports the performance and speed change over the maneuver.
 
 **Table 21. Ten-second Large Van maneuver**
 
@@ -2403,6 +2428,29 @@ Pkg.add("PracticalMechanicalSimulation")
 The complete source, documentation, and development versions are available at
 <https://github.com/tjwielenga/PracticalMechanicalSimulation.jl> under the MIT
 License.
+
+## Funding statement {.unnumbered}
+
+The author received no specific funding for this work.
+
+## Conflict of interest {.unnumbered}
+
+The author declares no conflicts of interest.
+
+## Data availability {.unnumbered}
+
+The software, models, verification material, and benchmark data supporting
+this work are publicly available in the *Practical Mechanical Simulation*
+repository at
+<https://github.com/tjwielenga/PracticalMechanicalSimulation.jl>.
+
+## Artificial intelligence disclosure {.unnumbered}
+
+OpenAI Codex assisted substantially with software implementation, tests,
+documentation, manuscript drafting, and copyediting. The author supplied the
+mechanical formulations, modeling conventions, engineering judgment, review
+criteria, direction, and revisions, and reviewed the software through source
+inspection, analytical checks, regression tests, and model behavior.
 
 ## References {.unnumbered}
 
